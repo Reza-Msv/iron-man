@@ -271,11 +271,40 @@ export function HorizontalCards() {
     updateDistance();
     const timer = setTimeout(updateDistance, 150);
     window.addEventListener("resize", updateDistance);
+
+    let observer: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined" && trackRef.current && containerRef.current) {
+      observer = new ResizeObserver(updateDistance);
+      observer.observe(trackRef.current);
+      observer.observe(containerRef.current);
+    }
+
     return () => {
       clearTimeout(timer);
       window.removeEventListener("resize", updateDistance);
+      observer?.disconnect();
     };
   }, []);
+
+  // Lock body scroll and handle Escape key when modal is open
+  useEffect(() => {
+    if (!selectedCard) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setSelectedCard(null);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [selectedCard]);
 
   const x = useTransform(scrollYProgress, [0, 1], [0, -scrollDistance]);
 
@@ -311,12 +340,12 @@ export function HorizontalCards() {
         {/* Middle: CARDS Track with Dynamic Height Fitting for Mobile Viewports */}
         <div
           ref={containerRef}
-          className="my-auto w-full overflow-hidden pt-3 pb-10 sm:pt-6 sm:pb-14 md:pt-10 md:pb-16"
+          className="my-auto w-full overflow-hidden pt-2 pb-4 sm:pt-4 sm:pb-8 md:pt-6 md:pb-10"
         >
           <motion.div
             ref={trackRef}
             style={{ x }}
-            className="flex gap-4 px-4 pr-12 sm:gap-6 sm:px-6 sm:pr-16 md:gap-10 md:px-12 md:pr-24 items-stretch py-2 sm:py-4"
+            className="flex gap-4 px-4 pr-12 sm:gap-6 sm:px-6 sm:pr-16 md:gap-8 md:px-10 md:pr-24 items-stretch py-2 sm:py-4"
           >
             {CARDS.map((card) => {
               const Icon = card.icon;
@@ -324,7 +353,7 @@ export function HorizontalCards() {
                 <div
                   key={card.id}
                   onClick={() => setSelectedCard(card)}
-                  className="group relative flex h-auto min-h-[460px] sm:min-h-[520px] md:min-h-[580px] w-[300px] shrink-0 cursor-pointer flex-col justify-between overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03] p-6 pb-7 backdrop-blur-2xl transition-all duration-300 hover:-translate-y-3 hover:border-accent/60 hover:shadow-[0_25px_60px_rgba(212,162,47,0.2)] sm:w-[400px] sm:p-8 sm:pb-9 md:w-[480px] md:p-10 md:pb-11 lg:w-[520px]"
+                  className="group relative flex h-auto min-h-[340px] sm:min-h-[400px] md:min-h-[450px] lg:min-h-[480px] w-[280px] shrink-0 cursor-pointer flex-col justify-between overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03] p-5 pb-6 backdrop-blur-2xl transition-all duration-300 hover:-translate-y-2 hover:border-accent/60 hover:shadow-[0_25px_60px_rgba(212,162,47,0.2)] sm:w-[380px] sm:p-7 sm:pb-8 md:w-[440px] md:p-8 md:pb-9 lg:w-[480px]"
                 >
                   {/* Background Radial Gradient */}
                   <div
@@ -424,53 +453,60 @@ export function HorizontalCards() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setSelectedCard(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-lg"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-3 sm:p-4 backdrop-blur-lg"
           >
             <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="modal-card-title"
               initial={{ scale: 0.9, opacity: 0, y: 20 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.9, opacity: 0, y: 20 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-white/15 bg-zinc-950 p-6 md:p-10"
+              className="relative max-h-[85dvh] sm:max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-white/15 bg-zinc-950 p-5 sm:p-6 md:p-10"
             >
               {/* Modal Close Button */}
               <button
                 onClick={() => setSelectedCard(null)}
-                className="absolute right-6 top-6 flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-zinc-400 hover:bg-white/10 hover:text-foreground"
+                aria-label="Close modal"
+                className="absolute right-4 top-4 sm:right-6 sm:top-6 flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-zinc-400 hover:bg-white/10 hover:text-foreground"
               >
                 <X size={20} weight="bold" />
               </button>
 
-              <div className="flex items-center gap-3">
-                <span className="font-mono text-xs uppercase tracking-[0.3em] text-accent">
+              <div className="flex flex-wrap items-center gap-2 sm:gap-3 pr-12">
+                <span className="font-mono text-[11px] sm:text-xs uppercase tracking-[0.3em] text-accent">
                   {selectedCard.code}
                 </span>
                 <span className="h-1 w-1 rounded-full bg-white/20" />
-                <span className="font-mono text-xs uppercase tracking-[0.25em] text-zinc-400">
+                <span className="font-mono text-[11px] sm:text-xs uppercase tracking-[0.25em] text-zinc-400">
                   {selectedCard.category}
                 </span>
               </div>
 
-              <h3 className="mt-3 font-sans text-3xl font-bold tracking-tight text-foreground md:text-5xl">
+              <h3
+                id="modal-card-title"
+                className="mt-3 pr-10 font-sans text-2xl font-bold tracking-tight text-foreground sm:text-3xl md:text-5xl"
+              >
                 {selectedCard.title}
               </h3>
-              <p className="font-mono text-sm text-zinc-400">
+              <p className="mt-1 font-mono text-xs sm:text-sm text-zinc-400">
                 {selectedCard.subtitle}
               </p>
 
-              <p className="mt-4 font-sans text-base leading-relaxed text-zinc-300 md:text-lg">
+              <p className="mt-4 font-sans text-sm leading-relaxed text-zinc-300 sm:text-base md:text-lg">
                 {selectedCard.description}
               </p>
 
               {/* Stats Grid */}
-              <div className="mt-8 grid grid-cols-3 gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+              <div className="mt-6 sm:mt-8 grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5">
                 {selectedCard.stats.map((st) => (
                   <div key={st.label} className="flex flex-col gap-1">
                     <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-500">
                       {st.label}
                     </span>
                     <span
-                      className="font-mono text-lg font-bold md:text-xl"
+                      className="font-mono text-base sm:text-lg font-bold md:text-xl"
                       style={{ color: selectedCard.accentColor }}
                     >
                       {st.value}
@@ -480,11 +516,11 @@ export function HorizontalCards() {
               </div>
 
               {/* Technical Details */}
-              <div className="mt-8">
+              <div className="mt-6 sm:mt-8">
                 <h4 className="font-mono text-xs uppercase tracking-[0.28em] text-zinc-400">
                   TECHNICAL BREAKDOWN
                 </h4>
-                <ul className="mt-4 flex flex-col gap-3">
+                <ul className="mt-3 sm:mt-4 flex flex-col gap-2.5 sm:gap-3">
                   {selectedCard.details.map((item, idx) => (
                     <li
                       key={idx}
@@ -497,10 +533,10 @@ export function HorizontalCards() {
                 </ul>
               </div>
 
-              <div className="mt-10 flex justify-end">
+              <div className="mt-6 sm:mt-10 flex justify-end">
                 <button
                   onClick={() => setSelectedCard(null)}
-                  className="rounded-full border border-accent/40 bg-accent/10 px-8 py-3 font-mono text-xs uppercase tracking-[0.22em] text-accent transition-colors hover:bg-accent hover:text-black"
+                  className="w-full sm:w-auto rounded-full border border-accent/40 bg-accent/10 px-8 py-3 font-mono text-xs uppercase tracking-[0.22em] text-accent transition-colors hover:bg-accent hover:text-black"
                 >
                   Close Diagnostic
                 </button>
