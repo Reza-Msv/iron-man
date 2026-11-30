@@ -324,7 +324,7 @@ export function HorizontalCards() {
                 <div
                   key={card.id}
                   onClick={() => setSelectedCard(card)}
-                  className="group relative flex h-auto min-h-[400px] sm:min-h-[460px] md:min-h-[500px] w-[280px] shrink-0 cursor-pointer flex-col justify-between overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03] p-5 backdrop-blur-2xl transition-all duration-300 hover:-translate-y-3 hover:border-accent/60 hover:shadow-[0_25px_60px_rgba(212,162,47,0.2)] sm:w-[380px] sm:p-7 md:w-[460px] md:p-9 lg:w-[500px]"
+                  className="group relative flex h-auto min-h-[460px] sm:min-h-[520px] md:min-h-[580px] w-[300px] shrink-0 cursor-pointer flex-col justify-between overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03] p-6 pb-7 backdrop-blur-2xl transition-all duration-300 hover:-translate-y-3 hover:border-accent/60 hover:shadow-[0_25px_60px_rgba(212,162,47,0.2)] sm:w-[400px] sm:p-8 sm:pb-9 md:w-[480px] md:p-10 md:pb-11 lg:w-[520px]"
                 >
                   {/* Background Radial Gradient */}
                   <div
