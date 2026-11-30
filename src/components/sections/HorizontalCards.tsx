@@ -311,7 +311,7 @@ export function HorizontalCards() {
         {/* Middle: CARDS Track with Dynamic Height Fitting for Mobile Viewports */}
         <div
           ref={containerRef}
-          className="my-auto w-full overflow-hidden pt-3 pb-10 sm:pt-6 sm:pb-14 md:pt-10 md:mb-16"
+          className="my-auto w-full overflow-hidden pt-3 pb-10 sm:pt-6 sm:pb-14 md:pt-10 md:pb-16"
         >
           <motion.div
             ref={trackRef}
